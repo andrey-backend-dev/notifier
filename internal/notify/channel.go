@@ -1,6 +1,7 @@
 package notify
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 )
@@ -15,7 +16,7 @@ const (
 
 func ParseChannels(input string) (Channel, error) {
 	if strings.TrimSpace(input) == "" {
-		return 0, nil
+		return 0, errors.New("empty channel")
 	}
 
 	var resultChannel Channel

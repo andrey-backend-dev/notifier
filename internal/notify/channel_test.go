@@ -113,8 +113,8 @@ func TestParseChannelsEmptyString(t *testing.T) {
 
 	result, err := ParseChannels(input)
 
-	if err != nil {
-		t.Errorf("Error should not be returned: %q", err)
+	if err == nil {
+		t.Error("Error should be returned, when input is empty")
 	}
 
 	if expected != result {
@@ -128,8 +128,8 @@ func TestParseChannelsNotTrimmedEmptyString(t *testing.T) {
 
 	result, err := ParseChannels(input)
 
-	if err != nil {
-		t.Errorf("Error should not be returned: %q", err)
+	if err == nil {
+		t.Error("Error should be returned, when input is empty")
 	}
 
 	if expected != result {
