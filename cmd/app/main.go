@@ -1,20 +1,31 @@
 package main
 
 import (
-	"fmt"
+	"log/slog"
 	"os"
+
+	"github.com/andrey-backend-dev/notifier/internal/audit"
+	"github.com/andrey-backend-dev/notifier/internal/notify"
+	"github.com/andrey-backend-dev/notifier/internal/store"
 )
 
 var version = "0.2"
 
 func main() {
-	fmt.Println("Notifier Version:", version)
+	logger := slog.Default()
+	logger.Info("Notifier Init", slog.String("version", version))
 
-	if len(os.Args) > 1 {
-		fmt.Printf("Notification for %s", os.Args[1])
-	} else {
-		fmt.Fprintln(os.Stderr, "You must provide at least 1 argument to successfully execute the program")
+	st := store.NewMemStore()
+	auditor := audit.NewAuditorLogger(nil) // when nil, it means logger by default
+	service, err := notify.NewService(st, auditor)
+
+	if err != nil {
+		logger.Error("create service", "err", err)
 		os.Exit(2)
 	}
 
+	if service == nil {
+		logger.Error("create service", "err", "nil service returned")
+		os.Exit(2)
+	}
 }
