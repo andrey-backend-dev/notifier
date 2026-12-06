@@ -1,4 +1,4 @@
-package notify
+package set
 
 import (
 	"cmp"
@@ -10,11 +10,11 @@ type Set[K comparable] struct {
 	items map[K]struct{}
 }
 
-func NewSet[K comparable](capacity int) *Set[K] {
+func New[K comparable](capacity int) *Set[K] {
 	return &Set[K]{items: make(map[K]struct{}, capacity)}
 }
 
-func NewSetWithValues[K comparable](values ...K) *Set[K] {
+func WithValues[K comparable](values ...K) *Set[K] {
 	s := Set[K]{items: make(map[K]struct{}, len(values))}
 
 	for _, v := range values {
@@ -53,6 +53,6 @@ func (s *Set[T]) Items() []T {
 	return out
 }
 
-func SortedItems[K cmp.Ordered](s *Set[K]) []K {
+func Sorted[K cmp.Ordered](s *Set[K]) []K {
 	return slices.Sorted(maps.Keys(s.items))
 }

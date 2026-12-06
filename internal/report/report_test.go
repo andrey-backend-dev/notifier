@@ -1,10 +1,12 @@
-package notify
+package report
 
 import (
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/andrey-backend-dev/notifier/internal/notify"
 )
 
 func TestWriteReportHappyPath(t *testing.T) {
@@ -13,7 +15,7 @@ func TestWriteReportHappyPath(t *testing.T) {
 	fileRows := []string{"hi!\n", "my name is andrey\n", "and, as you can see, i'm teaching Go"}
 	expectedJoin := strings.Join(fileRows, "")
 
-	if err := WriteReport(filePath, fileRows); err != nil {
+	if err := Write(filePath, fileRows); err != nil {
 		t.Fatalf("Error occurred: %v", err)
 	}
 
@@ -35,18 +37,18 @@ func extractContentFromFile(path string) (content string, err error) {
 }
 
 func TestReport(t *testing.T) {
-	notification1 := Notification{Channel: "email", Status: StatusUnidentified}
-	notification2 := Notification{Channel: "push", Status: StatusDelivered}
-	notification3 := Notification{Channel: "sms", Status: StatusCreated}
-	notification4 := Notification{Channel: "sms", Status: StatusCreated}
-	notification5 := Notification{Channel: "push", Status: StatusFailed}
-	list := []Notification{notification1, notification2, notification3, notification4, notification5}
+	notification1 := notify.Notification{Channel: "email", Status: notify.StatusUnidentified}
+	notification2 := notify.Notification{Channel: "push", Status: notify.StatusDelivered}
+	notification3 := notify.Notification{Channel: "sms", Status: notify.StatusCreated}
+	notification4 := notify.Notification{Channel: "sms", Status: notify.StatusCreated}
+	notification5 := notify.Notification{Channel: "push", Status: notify.StatusFailed}
+	list := []notify.Notification{notification1, notification2, notification3, notification4, notification5}
 	expected := `email     unidentified=1    
 push      delivered=1    failed=1    
 sms       created=2    
 `
 
-	if result := Report(list); result != expected {
+	if result := Generate(list); result != expected {
 		t.Fatalf("Expected: \n%s, actual: \n%s", expected, result)
 	}
 }
