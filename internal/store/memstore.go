@@ -18,7 +18,7 @@ func NewMemStore() MemStore {
 	return MemStore{items: make(map[uint64]notify.Notification)}
 }
 
-func (m MemStore) Save(notification notify.Notification) (uint64, error) {
+func (m MemStore) Save(notification *notify.Notification) (uint64, error) {
 	if notification.ID == 0 {
 		sequence++
 		notification.ID = sequence
@@ -28,7 +28,7 @@ func (m MemStore) Save(notification notify.Notification) (uint64, error) {
 		return notification.ID, fmt.Errorf("%w: id=%d", notify.ErrAlreadySent, notification.ID)
 	}
 
-	m.items[notification.ID] = notification
+	m.items[notification.ID] = *notification
 
 	return notification.ID, nil
 }
