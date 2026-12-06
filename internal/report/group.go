@@ -1,4 +1,4 @@
-package notify
+package report
 
 func GroupBy[T any, K comparable](list []T, key func(T) K) map[K][]T {
 	res := make(map[K][]T, len(list))

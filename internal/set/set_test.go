@@ -1,15 +1,15 @@
-package notify
+package set
 
 import "testing"
 
 func TestSetLen(t *testing.T) {
-	s := NewSet[int](10)
+	s := New[int](10)
 
 	if s.Len() != 0 {
 		t.Fatal("length of the set should be 0")
 	}
 
-	s = NewSetWithValues(1, 2, 3)
+	s = WithValues(1, 2, 3)
 
 	if s.Len() != 3 {
 		t.Fatal("length of the set should be 3")
@@ -17,7 +17,7 @@ func TestSetLen(t *testing.T) {
 }
 
 func TestSetHas(t *testing.T) {
-	s := NewSetWithValues("a", "b")
+	s := WithValues("a", "b")
 
 	if !s.Has("a") {
 		t.Fatal("set should contain 'a'")
@@ -29,7 +29,7 @@ func TestSetHas(t *testing.T) {
 }
 
 func TestSetAdd(t *testing.T) {
-	s := NewSet[string](10)
+	s := New[string](10)
 
 	s.Add("a")
 	if s.Len() != 1 {
@@ -43,7 +43,7 @@ func TestSetAdd(t *testing.T) {
 }
 
 func TestSetRemove(t *testing.T) {
-	s := NewSetWithValues(1, 2)
+	s := WithValues(1, 2)
 
 	s.Remove(1)
 	if s.Len() != 1 || s.Has(1) {
@@ -52,11 +52,11 @@ func TestSetRemove(t *testing.T) {
 }
 
 func TestSetSortedItems(t *testing.T) {
-	s := NewSetWithValues(3, 2, 5, 7, 1, 10)
+	s := WithValues(3, 2, 5, 7, 1, 10)
 	expectedSlice := []int{1, 2, 3, 5, 7, 10}
 
 	for range 10 {
-		res := SortedItems(s)
+		res := Sorted(s)
 
 		if len(res) != len(expectedSlice) {
 			t.Fatalf("expected length: %d, actual: %d", len(expectedSlice), len(res))
