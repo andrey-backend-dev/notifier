@@ -24,7 +24,8 @@ func main() {
 		os.Exit(2)
 	}
 
-	n := &notify.Notification{Recipient: "Vasya"}
-	st.Save(n)
-	service.ChangeStatus(n, notify.StatusDelivered)
+	if service == nil {
+		logger.Error("create service", "err", "nil service returned")
+		os.Exit(2)
+	}
 }
