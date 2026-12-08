@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"os"
 	"time"
 )
 
@@ -22,25 +21,25 @@ type Config struct {
 	LogLevel    slog.Level
 }
 
-func Load() (Config, error) {
+func Load(loadEnvProperty func(key string) (string, bool)) (Config, error) {
 	errs := make([]error, 0, 4)
 
-	httpAddr, err := loadHttpAddr()
+	httpAddr, err := loadHttpAddr(loadEnvProperty)
 	if err != nil {
 		errs = append(errs, err)
 	}
 
-	dbURL, err := loadDatabase()
+	dbURL, err := loadDatabase(loadEnvProperty)
 	if err != nil {
 		errs = append(errs, err)
 	}
 
-	sendTimeout, err := loadSendTimeout()
+	sendTimeout, err := loadSendTimeout(loadEnvProperty)
 	if err != nil {
 		errs = append(errs, err)
 	}
 
-	logLevel, err := loadLogLevel()
+	logLevel, err := loadLogLevel(loadEnvProperty)
 	if err != nil {
 		errs = append(errs, err)
 	}
@@ -57,8 +56,8 @@ func Load() (Config, error) {
 	}, nil
 }
 
-func loadLogLevel() (slog.Level, error) {
-	logLevelStr, ok := os.LookupEnv("LOG_LEVEL")
+func loadLogLevel(loadEnvProperty func(key string) (string, bool)) (slog.Level, error) {
+	logLevelStr, ok := loadEnvProperty("LOG_LEVEL")
 	if !ok {
 		logLevelStr = logLevelDefault
 	}
@@ -71,8 +70,8 @@ func loadLogLevel() (slog.Level, error) {
 	return logLevel, nil
 }
 
-func loadSendTimeout() (time.Duration, error) {
-	sendTimeoutStr, ok := os.LookupEnv("SEND_TIMEOUT")
+func loadSendTimeout(loadEnvProperty func(key string) (string, bool)) (time.Duration, error) {
+	sendTimeoutStr, ok := loadEnvProperty("SEND_TIMEOUT")
 	if !ok {
 		sendTimeoutStr = sendTimeoutDefault
 	}
@@ -89,8 +88,8 @@ func loadSendTimeout() (time.Duration, error) {
 	return sendTimeout, nil
 }
 
-func loadHttpAddr() (string, error) {
-	httpAddr, ok := os.LookupEnv("HTTP_ADDR")
+func loadHttpAddr(loadEnvProperty func(key string) (string, bool)) (string, error) {
+	httpAddr, ok := loadEnvProperty("HTTP_ADDR")
 	if !ok {
 		return "", errors.New("config load: HTTP_ADDR is not defined")
 	}
@@ -98,8 +97,8 @@ func loadHttpAddr() (string, error) {
 	return httpAddr, nil
 }
 
-func loadDatabase() (string, error) {
-	dbUrl, ok := os.LookupEnv("DATABASE_URL")
+func loadDatabase(loadEnvProperty func(key string) (string, bool)) (string, error) {
+	dbUrl, ok := loadEnvProperty("DATABASE_URL")
 	if !ok {
 		return "", errors.New("config load: DATABASE_URL is not defined")
 	}

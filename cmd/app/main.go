@@ -22,7 +22,7 @@ func main() {
 	logger := slog.Default()
 	logger.Info("Notifier Init", slog.String("version", version))
 
-	cfg, err := config.Load()
+	cfg, err := config.Load(os.LookupEnv)
 	if err != nil {
 		logger.Error("main init", "err", err)
 		os.Exit(2)
