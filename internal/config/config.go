@@ -11,85 +11,97 @@ import (
 const (
 	envPropertyWarnMsg       = "env property is not defined, default value will be used"
 	envPropertyParseErrorMsg = "env property can't be parsed"
-	httpUrlDefault           = "localhost:8080"
 	sendTimeoutDefault       = "5s"
-	logLevelDefault          = "INFO"
-)
-
-var (
-	logger = slog.Default()
+	logLevelDefault          = "info"
 )
 
 type Config struct {
-	HttpUrl     string
-	DbUrl       string
+	HTTPAddr    string
+	DatabaseURL string
 	SendTimeout time.Duration
 	LogLevel    slog.Level
 }
 
-func Load() (*Config, error) {
-	httpUrl := loadHttpUrl()
+func Load() (Config, error) {
+	errs := make([]error, 0, 4)
 
-	dbUrl, err := loadDbUrl()
+	httpAddr, err := loadHttpAddr()
 	if err != nil {
-		return nil, err
+		errs = append(errs, err)
 	}
 
-	sendTimeout := loadSendTimeout()
+	dbURL, err := loadDatabase()
+	if err != nil {
+		errs = append(errs, err)
+	}
 
-	logLevel := loadLogLevel()
+	sendTimeout, err := loadSendTimeout()
+	if err != nil {
+		errs = append(errs, err)
+	}
 
-	return &Config{
-		HttpUrl:     httpUrl,
-		DbUrl:       dbUrl,
+	logLevel, err := loadLogLevel()
+	if err != nil {
+		errs = append(errs, err)
+	}
+
+	if len(errs) > 0 {
+		return Config{}, errors.Join(errs...)
+	}
+
+	return Config{
+		HTTPAddr:    httpAddr,
+		DatabaseURL: dbURL,
 		SendTimeout: sendTimeout,
 		LogLevel:    logLevel,
 	}, nil
 }
 
-func loadLogLevel() slog.Level {
-	logLevelStr, ok := os.LookupEnv("log_level")
+func loadLogLevel() (slog.Level, error) {
+	logLevelStr, ok := os.LookupEnv("LOG_LEVEL")
 	if !ok {
-		logger.Warn(envPropertyWarnMsg, slog.String("property", "log_level"), slog.String("default", logLevelDefault))
 		logLevelStr = logLevelDefault
 	}
 
 	logLevel, err := parseLogLevel(logLevelStr)
 	if err != nil {
-		logger.Error(envPropertyParseErrorMsg, slog.String("property", "log_level"), slog.String("value", logLevelStr), slog.String("default", logLevelDefault))
-		logLevel, _ = parseLogLevel(logLevelDefault)
+		return 0, fmt.Errorf("config load: %w", err)
 	}
-	return logLevel
+
+	return logLevel, nil
 }
 
-func loadSendTimeout() time.Duration {
-	sendTimeoutStr, ok := os.LookupEnv("send_timeout")
+func loadSendTimeout() (time.Duration, error) {
+	sendTimeoutStr, ok := os.LookupEnv("SEND_TIMEOUT")
 	if !ok {
-		logger.Warn(envPropertyWarnMsg, slog.String("property", "send_timeout"), slog.String("default", sendTimeoutDefault))
 		sendTimeoutStr = sendTimeoutDefault
 	}
 
 	sendTimeout, err := time.ParseDuration(sendTimeoutStr)
 	if err != nil {
-		logger.Error(envPropertyParseErrorMsg, slog.String("property", "send_timeout"), slog.String("value", sendTimeoutStr), slog.String("default", sendTimeoutDefault))
-		sendTimeout, _ = time.ParseDuration(sendTimeoutDefault)
+		return 0, fmt.Errorf("config load: %w", err)
 	}
-	return sendTimeout
+
+	if sendTimeout < 0 {
+		return 0, errors.New("config load: SEND_TIMEOUT can't be negative")
+	}
+
+	return sendTimeout, nil
 }
 
-func loadHttpUrl() string {
-	httpUrl, ok := os.LookupEnv("http_url")
+func loadHttpAddr() (string, error) {
+	httpAddr, ok := os.LookupEnv("HTTP_ADDR")
 	if !ok {
-		logger.Warn(envPropertyWarnMsg, slog.String("property", "http_url"), slog.String("default", httpUrlDefault))
-		httpUrl = httpUrlDefault
+		return "", errors.New("config load: HTTP_ADDR is not defined")
 	}
-	return httpUrl
+
+	return httpAddr, nil
 }
 
-func loadDbUrl() (string, error) {
-	dbUrl, ok := os.LookupEnv("db_url")
+func loadDatabase() (string, error) {
+	dbUrl, ok := os.LookupEnv("DATABASE_URL")
 	if !ok {
-		return "", errors.New("config load: db_url is not defined")
+		return "", errors.New("config load: DATABASE_URL is not defined")
 	}
 	return dbUrl, nil
 }
